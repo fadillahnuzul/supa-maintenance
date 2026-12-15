@@ -185,8 +185,7 @@ class SparepartStockController extends Controller
                      * perubahan stok.
                      */
                     'created_by' =>
-                        // auth()->id(),
-                        44,
+                        Auth::user()->id,
                 ]);
             }
         );
