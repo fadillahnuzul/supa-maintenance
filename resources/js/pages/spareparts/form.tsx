@@ -500,7 +500,7 @@ export default function SparepartForm({
                                             <input
                                                 type="number"
                                                 min="0"
-                                                step="0.001"
+                                                step="1"
                                                 value={
                                                     data.minimum_stock
                                                 }
@@ -550,7 +550,7 @@ export default function SparepartForm({
                                             <input
                                                 type="number"
                                                 min="0"
-                                                step="0.001"
+                                                step="1"
                                                 disabled={
                                                     isEdit
                                                 }
@@ -681,7 +681,7 @@ export default function SparepartForm({
 
                                     <select
                                         value={
-                                            data.delivery_status
+                                            data.delivery_status 
                                         }
                                         onChange={(
                                             event,
