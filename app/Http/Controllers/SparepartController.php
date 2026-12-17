@@ -125,7 +125,7 @@ class SparepartController extends Controller
                     $validated
                 );
 
-                if ((float) $sparepart->stock > 0) {
+                if ((int) $sparepart->stock > 0) {
                     SparepartStockLogModel::create([
                         'sparepart_id' =>
                         $sparepart->id,
@@ -453,11 +453,11 @@ class SparepartController extends Controller
                     ->firstOrFail();
 
                 $stockBefore =
-                    (float) $currentSparepart
+                    (int) $currentSparepart
                         ->stock;
 
                 $quantity =
-                    (float) $validated['quantity'];
+                    (int) $validated['quantity'];
 
                 $quantityChange = match ($validated['type']) {
                     'reduction',
@@ -731,7 +731,7 @@ class SparepartController extends Controller
 
             'minimum_stock' => [
                 'required',
-                'numeric',
+                'integer',
                 'min:0',
             ],
 
@@ -740,7 +740,7 @@ class SparepartController extends Controller
                     ? 'nullable'
                     : 'required',
 
-                'numeric',
+                'integer',
                 'min:0',
             ],
 
@@ -807,11 +807,11 @@ class SparepartController extends Controller
                 : null,
 
             'minimum_stock' =>
-            (float)
+            (int)
             $sparepart->minimum_stock,
 
             'stock' =>
-            (float)
+            (int)
             $sparepart->stock,
 
             'unit' =>
@@ -890,15 +890,15 @@ class SparepartController extends Controller
             $log->transaction_type,
 
             'change' =>
-            (float)
+            (int)
             $log->quantity_change,
 
             'stock_before' =>
-            (float)
+            (int)
             $log->stock_before,
 
             'new_stock' =>
-            (float)
+            (int)
             $log->stock_after,
 
             'created_by' =>
@@ -937,8 +937,8 @@ class SparepartController extends Controller
         }
 
         return
-            (float) $sparepart->stock <
-            (float) $sparepart->minimum_stock
+            (int) $sparepart->stock <
+            (int) $sparepart->minimum_stock
             ? 'Stok Kurang'
             : 'Stok Cukup';
     }

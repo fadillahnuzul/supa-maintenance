@@ -10,7 +10,7 @@ class UpdateSparepartLogService
 {
     public static function reduce(
         int $stockId,
-        float $qty,
+        int $qty,
         ?string $note,
         int $employeeId
     ): void {
@@ -18,7 +18,7 @@ class UpdateSparepartLogService
             ->lockForUpdate()
             ->findOrFail($stockId);
 
-        $stockBefore = (float) $sparepart->stock;
+        $stockBefore = $sparepart->stock;
 
         if ($stockBefore < $qty) {
             throw ValidationException::withMessages([

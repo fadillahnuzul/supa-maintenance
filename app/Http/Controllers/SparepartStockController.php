@@ -29,7 +29,7 @@ class SparepartStockController extends Controller
 
             'quantity' => [
                 'required',
-                'numeric',
+                'integer',
                 'gt:0',
             ],
 
@@ -81,11 +81,11 @@ class SparepartStockController extends Controller
                 |--------------------------------------------------------------------------
                 */
                 $stockBefore =
-                    (float) $currentSparepart
+                    (int) $currentSparepart
                         ->stock;
 
                 $quantity =
-                    (float) $validated[
+                    (int) $validated[
                         'quantity'
                     ];
 

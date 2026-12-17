@@ -29,8 +29,8 @@ class SparepartModel extends Model
     ];
 
     protected $casts = [
-        'minimum_stock' => 'decimal:3',
-        'stock' => 'decimal:3',
+        'minimum_stock' => 'integer',
+        'stock' => 'integer',
     ];
 
     protected $appends = [

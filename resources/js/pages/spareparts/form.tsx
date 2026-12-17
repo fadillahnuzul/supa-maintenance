@@ -175,7 +175,7 @@ export default function SparepartForm({
             <div className="mx-auto w-full px-3 pb-8">
                 <section className="overflow-hidden rounded-[22px] bg-white shadow-md">
                     {/* =================================================
-                        HEADER
+                        HEADER 
                     ================================================== */}
 
                     <div className="flex min-h-[58px] items-center justify-between bg-[#151d2c] px-5 text-white">

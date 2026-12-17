@@ -1448,8 +1448,8 @@ export default function TicketShow({
 
                                     <input
                                         type="number"
-                                        min="0.0"
-                                        step="any"
+                                        min="1"
+                                        step="1"
                                         max={remainingSparepartStock}
                                         disabled={!selectedSparepart}
                                         value={sparepartQuantity}

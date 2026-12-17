@@ -26,9 +26,9 @@ class SparepartStockLogModel extends Model
     ];
 
     protected $casts = [
-        'quantity_change' => 'decimal:3',
-        'stock_before' => 'decimal:3',
-        'stock_after' => 'decimal:3',
+        'quantity_change' => 'integer',
+        'stock_before' => 'integer',
+        'stock_after' => 'integer',
         'created_at' => 'datetime',
     ];
 

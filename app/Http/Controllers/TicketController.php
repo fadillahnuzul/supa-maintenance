@@ -1055,7 +1055,7 @@ class TicketController extends Controller
     */
 
     /**
-     * @param  array<int, array{id: int|string, quantity: int|float|string}>  $spareparts
+     * @param  array<int, array{id: int|string, quantity: int|string}>  $spareparts
      */
     private function recordUsedSpareparts(
         TicketModel $ticket,
@@ -1065,7 +1065,7 @@ class TicketController extends Controller
     ): void {
         foreach ($spareparts as $item) {
             $sparepartId = (int) $item['id'];
-            $quantity = (float) $item['quantity'];
+            $quantity = (int) $item['quantity'];
 
             TicketSparepartModel::create([
                 'ticket_id' => $ticket->id,
@@ -1130,7 +1130,7 @@ class TicketController extends Controller
 
             'spareparts_used.*.quantity' => [
                 'required',
-                'numeric',
+                'integer',
                 'gt:0',
             ],
         ]);

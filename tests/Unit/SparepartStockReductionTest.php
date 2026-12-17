@@ -19,8 +19,8 @@ beforeEach(function () {
         $table->string('code');
         $table->string('name');
         $table->unsignedInteger('building_id');
-        $table->decimal('minimum_stock', 14, 3)->default(0);
-        $table->decimal('stock', 14, 3)->default(0);
+        $table->integer('minimum_stock')->default(0);
+        $table->integer('stock')->default(0);
         $table->string('unit')->default('pcs');
         $table->string('delivery_status')->default('none');
         $table->text('description')->nullable();
@@ -36,9 +36,9 @@ beforeEach(function () {
         $table->increments('id');
         $table->unsignedInteger('sparepart_id');
         $table->string('transaction_type');
-        $table->decimal('quantity_change', 14, 3);
-        $table->decimal('stock_before', 14, 3);
-        $table->decimal('stock_after', 14, 3);
+        $table->integer('quantity_change');
+        $table->integer('stock_before');
+        $table->integer('stock_after');
         $table->string('reference_type')->nullable();
         $table->unsignedBigInteger('reference_id')->nullable();
         $table->string('reference_code')->nullable();
@@ -48,7 +48,7 @@ beforeEach(function () {
     });
 });
 
-function createSparepartForStockReductionTest(float $stock): SparepartModel
+function createSparepartForStockReductionTest(int $stock): SparepartModel
 {
     $id = DB::table('maintenance.spareparts')->insertGetId([
         'code' => 'TEST-001',
@@ -70,15 +70,33 @@ it('reduces stock and writes a negative transaction log for progress usage', fun
 
     UpdateSparepartLogService::reduce(
         $sparepart->id,
-        1.5,
+        1,
         'Pengurangan stok dari tiket TKT-001',
         44,
     );
 
-    expect((float) $sparepart->fresh()->stock)->toBe(3.5)
+    expect($sparepart->fresh()->stock)->toBe(4)
         ->and(SparepartStockLogModel::query()->count())->toBe(1)
-        ->and((float) SparepartStockLogModel::query()->first()->quantity_change)->toBe(-1.5)
+        ->and(SparepartStockLogModel::query()->first()->quantity_change)->toBe(-1)
         ->and(SparepartStockLogModel::query()->first()->created_by)->toBe(44);
+});
+
+it('stores initial stock log quantities as integers', function () {
+    $sparepart = createSparepartForStockReductionTest(5);
+
+    $log = SparepartStockLogModel::create([
+        'sparepart_id' => $sparepart->id,
+        'transaction_type' => 'initial',
+        'quantity_change' => $sparepart->stock,
+        'stock_before' => 0,
+        'stock_after' => $sparepart->stock,
+    ]);
+
+    expect($sparepart->minimum_stock)->toBe(0)
+        ->and($sparepart->stock)->toBe(5)
+        ->and($log->quantity_change)->toBe(5)
+        ->and($log->stock_before)->toBe(0)
+        ->and($log->stock_after)->toBe(5);
 });
 
 it('rolls stock and its log back with the progress transaction', function () {
@@ -95,7 +113,7 @@ it('rolls stock and its log back with the progress transaction', function () {
         throw new RuntimeException('Progress update failed.');
     }))->toThrow(RuntimeException::class);
 
-    expect((float) $sparepart->fresh()->stock)->toBe(5.0)
+    expect($sparepart->fresh()->stock)->toBe(5)
         ->and(SparepartStockLogModel::query()->count())->toBe(0);
 });
 
@@ -104,11 +122,11 @@ it('rejects stock usage greater than the remaining stock', function () {
 
     expect(fn () => UpdateSparepartLogService::reduce(
         $sparepart->id,
-        1.5,
+        2,
         'Pengurangan stok dari tiket TKT-001',
         44,
     ))->toThrow(ValidationException::class);
 
-    expect((float) $sparepart->fresh()->stock)->toBe(1.0)
+    expect($sparepart->fresh()->stock)->toBe(1)
         ->and(SparepartStockLogModel::query()->count())->toBe(0);
 });
